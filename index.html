@@ -1,0 +1,84 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy New Year 2027, Sundita</title>
+<meta name="claude:search" content="A pink, interactive New Year 2027 greeting for Sundita. Tap for fireworks, watch the midnight countdown, open wishes and reveal a note.">
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Quicksand:wght@500;700&display=swap" rel="stylesheet">
+<style>
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0}
+body{background:linear-gradient(#4a0d3a,#a61e6e 45%,#f58ab8) fixed #a61e6e;color:#fff;font-family:Quicksand,system-ui,sans-serif;text-align:center;min-height:100vh;overflow-x:hidden}
+canvas{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
+main{max-width:620px;margin:auto;padding:48px 20px 70px}
+h1{font:400 clamp(4.5rem,24vw,9rem)/1.15 'Great Vibes',cursive;color:#ffe3ef;text-shadow:0 0 28px #ff5fa8}
+.lead{font-size:clamp(1.3rem,5vw,1.8rem);font-weight:700}
+.hint{margin-top:10px;opacity:.9}
+#count{display:flex;justify-content:center;gap:10px;margin:34px 0 50px}
+#count div{background:#ffffff22;border:1px solid #ffffff55;border-radius:50% 50% 14px 14px;width:76px;padding:18px 0 10px}
+#count b{display:block;font-size:1.8rem}
+h2{font:400 2.6rem 'Great Vibes',cursive;margin:44px 0 14px}
+button{font:700 1rem Quicksand,system-ui,sans-serif;background:#fff;color:#a61e6e;border:0;border-radius:99px;padding:14px 26px;cursor:pointer;box-shadow:0 5px 0 #7a1253}
+button:active{transform:translateY(3px);box-shadow:0 2px 0 #7a1253}
+button:focus-visible{outline:3px solid #ffe16b;outline-offset:3px}
+.card{background:#fff0f6;color:#7a1253;border-radius:22px;padding:24px;margin-bottom:20px;font-size:1.15rem;line-height:1.6;min-height:105px;display:flex;align-items:center;justify-content:center}
+#note[hidden]{display:none}
+#note{margin-top:24px}
+</style>
+</head>
+<body>
+<canvas id="c"></canvas>
+<main>
+  <p class="lead" id="top">Happy New Year 2027</p>
+  <h1>Sundita</h1>
+  <p class="hint">Tap anywhere to light up the sky 🎆</p>
+  <div id="count" aria-label="Countdown to 2027"></div>
+
+  <h2>Your wish jar</h2>
+  <div class="card" id="wish" aria-live="polite">There are a few wishes in here for you.</div>
+  <button id="pick">Pick a wish 🌸</button>
+
+  <h2>One more thing</h2>
+  <button id="open">Open my note 💌</button>
+  <div class="card" id="note" hidden>Sundita, I’m really glad to have you, and I’ve been enjoying our talks. I hope 2027 is kind to you, and that it brings us many more good conversations. Happy New Year! 💗</div>
+</main>
+<script>
+const $=id=>document.getElementById(id),cv=$('c'),x=cv.getContext('2d');
+let p=[];
+function size(){cv.width=innerWidth;cv.height=innerHeight}
+size();addEventListener('resize',size);
+function burst(a,b,n=60){
+  const h=['#fff','#ffd1e5','#ff6fb1','#ffe16b','#ff9ecb'][Math.random()*5|0];
+  for(let i=0;i<n;i++){const t=Math.random()*6.28,s=Math.random()*5+1;p.push({a,b,u:Math.cos(t)*s,v:Math.sin(t)*s,l:1,h})}
+}
+const rnd=()=>burst(Math.random()*cv.width,Math.random()*cv.height*.55);
+(function draw(){
+  x.clearRect(0,0,cv.width,cv.height);
+  p=p.filter(d=>d.l>0);
+  for(const d of p){d.a+=d.u;d.b+=d.v;d.v+=.05;d.u*=.98;d.l-=.014;x.globalAlpha=Math.max(d.l,0);x.fillStyle=d.h;x.beginPath();x.arc(d.a,d.b,2.6,0,7);x.fill()}
+  requestAnimationFrame(draw)
+})();
+addEventListener('click',e=>{if(e.target.tagName!=='BUTTON')burst(e.clientX,e.clientY)});
+const show=()=>{for(let i=0;i<6;i++)setTimeout(rnd,i*250)};
+if(!matchMedia('(prefers-reduced-motion:reduce)').matches)show();
+
+const end=new Date(2027,0,1);let done=false,timer;
+function tick(){
+  const s=Math.floor((end-Date.now())/1000);
+  if(s<0){
+    $('count').innerHTML='<p class="lead">It’s 2027! 🎉 Welcome to your new year.</p>';
+    if(!done){done=true;show()}
+    clearInterval(timer);return;
+  }
+  $('count').innerHTML=[[s/86400|0,'days'],[s/3600%24|0,'hours'],[s/60%60|0,'mins'],[s%60,'secs']].map(([n,l])=>`<div><b>${n}</b>${l}</div>`).join('');
+}
+timer=setInterval(tick,1000);tick();
+
+const wishes=['May 2027 give you a reason to smile every single day. 😊','May the thing you’re working hardest for finally happen. ⭐','May you get good health, calm mornings and sound sleep. 🌙','May you travel somewhere you’ve always wanted to see. ✈️','May your favourite food always be available. 🍰','May we share plenty more laughs this year. 💗'];
+let i=0;
+$('pick').onclick=()=>{$('wish').textContent=wishes[i++%wishes.length];burst(cv.width/2,cv.height/2,35);$('pick').textContent='Pick another wish 🌸'};
+$('open').onclick=()=>{$('note').hidden=false;$('open').hidden=true;show();$('note').scrollIntoView({behavior:'smooth',block:'center'})};
+</script>
+</body>
+</html>
