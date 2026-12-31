@@ -25,6 +25,8 @@ button:focus-visible{outline:3px solid #ffe16b;outline-offset:3px}
 .card{background:#fff0f6;color:#7a1253;border-radius:22px;padding:24px;margin-bottom:20px;font-size:1.15rem;line-height:1.6;min-height:105px;display:flex;align-items:center;justify-content:center}
 #note[hidden]{display:none}
 #note{margin-top:24px}
+button:disabled{opacity:.7;cursor:default}
+.reply{display:inline-block;margin-top:44px;background:#fff;color:#a61e6e;font-weight:700;border-radius:99px;padding:14px 26px;text-decoration:none;box-shadow:0 5px 0 #7a1253}
 </style>
 </head>
 <body>
@@ -40,8 +42,9 @@ button:focus-visible{outline:3px solid #ffe16b;outline-offset:3px}
   <button id="pick">Pick a wish 🌸</button>
 
   <h2>One more thing</h2>
-  <button id="open">Open my note 💌</button>
+  <button id="open" disabled>Opens at midnight 🔒</button>
   <div class="card" id="note" hidden>Sundita, I’m really glad to have you, and I’ve been enjoying our talks. I hope 2027 is kind to you, and that it brings us many more good conversations. Happy New Year! 💗</div>
+  <a class="reply" href="https://wa.me/?text=My%20wish%20for%202027%20is%20" target="_blank" rel="noopener">Send me your wish for 2027 ✨</a>
 </main>
 <script>
 const $=id=>document.getElementById(id),cv=$('c'),x=cv.getContext('2d');
@@ -68,7 +71,7 @@ function tick(){
   const s=Math.floor((end-Date.now())/1000);
   if(s<0){
     $('count').innerHTML='<p class="lead">It’s 2027! 🎉 Welcome to your new year.</p>';
-    if(!done){done=true;show()}
+    if(!done){done=true;show();$('open').hidden=true;$('note').hidden=false;setTimeout(()=>$('note').scrollIntoView({behavior:'smooth',block:'center'}),2500)}
     clearInterval(timer);return;
   }
   $('count').innerHTML=[[s/86400|0,'days'],[s/3600%24|0,'hours'],[s/60%60|0,'mins'],[s%60,'secs']].map(([n,l])=>`<div><b>${n}</b>${l}</div>`).join('');
@@ -78,7 +81,6 @@ timer=setInterval(tick,1000);tick();
 const wishes=['May 2027 give you a reason to smile every single day. 😊','May the thing you’re working hardest for finally happen. ⭐','May you get good health, calm mornings and sound sleep. 🌙','May you travel somewhere you’ve always wanted to see. ✈️','May your favourite food always be available. 🍰','May we share plenty more laughs this year. 💗'];
 let i=0;
 $('pick').onclick=()=>{$('wish').textContent=wishes[i++%wishes.length];burst(cv.width/2,cv.height/2,35);$('pick').textContent='Pick another wish 🌸'};
-$('open').onclick=()=>{$('note').hidden=false;$('open').hidden=true;show();$('note').scrollIntoView({behavior:'smooth',block:'center'})};
 </script>
 </body>
 </html>
